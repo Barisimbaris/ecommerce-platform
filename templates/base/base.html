@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-Commerce Platform{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="{% url 'products:home' %}" class="logo">🛍️ ShopHub</a>
+                
+                <form action="{% url 'products:search' %}" method="get" class="search-bar">
+                    <input type="text" name="q" placeholder="Ürün ara..." value="{{ query }}">
+                    <button type="submit" style="background: none; border: none; cursor: pointer;">🔍</button>
+                </form>
+                
+                <ul class="nav-links">
+                    <li><a href="{% url 'products:home' %}">Ana Sayfa</a></li>
+                    <li><a href="{% url 'products:product_list' %}">Ürünler</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'orders:order_list' %}">Siparişlerim</a></li>
+                        <li><a href="{% url 'users:logout' %}">Çıkış ({{ user.username }})</a></li>
+                    {% else %}
+                        <li><a href="{% url 'users:login' %}">Giriş</a></li>
+                        <li><a href="{% url 'users:register' %}">Kayıt Ol</a></li>
+                    {% endif %}
+                    <li class="cart-icon">
+                        <a href="{% url 'cart:cart_detail' %}">🛒
+                            {% if cart|length > 0 %}
+                                <span class="cart-badge">{{ cart|length }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>ShopHub</h3>
+                    <p>Modern e-ticaret platformu. En kaliteli ürünler, en uygun fiyatlar!</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Hızlı Linkler</h3>
+                    <ul style="list-style: none;">
+                        <li><a href="{% url 'products:product_list' %}">Ürünler</a></li>
+                        <li><a href="{% url 'cart:cart_detail' %}">Sepetim</a></li>
+                        <li><a href="#">Hakkımızda</a></li>
+                        <li><a href="#">İletişim</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Müşteri Hizmetleri</h3>
+                    <ul style="list-style: none;">
+                        <li><a href="#">Yardım Merkezi</a></li>
+                        <li><a href="#">İptal & İade</a></li>
+                        <li><a href="#">Kargo Takibi</a></li>
+                        <li><a href="#">SSS</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>İletişim</h3>
+                    <p>📧 info@shophub.com</p>
+                    <p>📞 +90 555 123 4567</p>
+                    <p>📍 İstanbul, Türkiye</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 ShopHub. Tüm hakları saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-hide messages after 5 seconds
+        setTimeout(function() {
+            const messages = document.querySelector('.messages');
+            if (messages) {
+                messages.style.display = 'none';
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

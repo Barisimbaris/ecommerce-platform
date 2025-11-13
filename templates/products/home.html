@@ -1,0 +1,83 @@
+{% extends "base/base.html" %}
+
+{% block title %}Ana Sayfa - ShopHub{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>🛍️ En İyi Ürünler Burada!</h1>
+        <p>Kaliteli ürünler, uygun fiyatlar ve hızlı teslimat</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary">Alışverişe Başla</a>
+    </div>
+</section>
+
+<section class="categories-section">
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Kategoriler</h2>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{{ category.get_absolute_url }}" class="category-card">
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.products.count }} Ürün</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section style="padding: 3rem 0;">
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 2rem;">🔥 Öne Çıkan Ürünler</h2>
+        <div class="products-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+                <a href="{{ product.get_absolute_url }}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                        <div class="product-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                            📦
+                        </div>
+                    {% endif %}
+                </a>
+                
+                <div class="product-info">
+                    <div class="product-category">{{ product.category }}</div>
+                    <h3 class="product-title">
+                        <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                    </h3>
+                    
+                    <div class="product-price">
+                        <span class="current-price">₺{{ product.get_final_price }}</span>
+                        {% if product.discount_price %}
+                            <span class="old-price">₺{{ product.price }}</span>
+                            <span class="discount-badge">-{{ product.get_discount_percentage }}%</span>
+                        {% endif %}
+                    </div>
+                    
+                    <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            🛒 Sepete Ekle
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p style="grid-column: 1/-1; text-align: center; color: #6b7280;">Henüz öne çıkan ürün bulunmamaktadır.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 4rem 0; text-align: center;">
+    <div class="container">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Ücretsiz Kargo</h2>
+        <p style="font-size: 1.25rem; margin-bottom: 2rem;">300₺ ve üzeri alışverişlerde kargo bedava!</p>
+        <a href="{% url 'products:product_list' %}" class="btn" style="background: white; color: #667eea;">
+            Hemen Keşfet
+        </a>
+    </div>
+</section>
+{% endblock %}

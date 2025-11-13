@@ -1,0 +1,126 @@
+{% extends "base/base.html" %}
+
+{% block title %}Sepetim - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 0;">
+    <h1 style="margin-bottom: 2rem;">🛒 Alışveriş Sepetim</h1>
+    
+    {% if cart %}
+    <div style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem;">
+        <!-- Cart Items -->
+        <div>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Fiyat</th>
+                        <th>Miktar</th>
+                        <th>Toplam</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" 
+                                         alt="{{ item.product.name }}" 
+                                         style="width: 80px; height: 80px; object-fit: cover; border-radius: 0.5rem;">
+                                {% else %}
+                                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                                        📦
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ item.product.name }}</strong>
+                                    <p style="color: #6b7280; font-size: 0.875rem;">{{ item.product.category }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>₺{{ item.price }}</strong></td>
+                        <td>
+                            <form action="{% url 'cart:cart_update' item.product.id %}" method="post" style="display: flex; gap: 0.5rem; align-items: center;">
+                                {% csrf_token %}
+                                <input type="number" 
+                                       name="quantity" 
+                                       value="{{ item.quantity }}" 
+                                       min="1" 
+                                       max="{{ item.product.stock }}"
+                                       style="width: 70px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 0.375rem;">
+                                <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
+                                    Güncelle
+                                </button>
+                            </form>
+                        </td>
+                        <td><strong style="color: #2563eb;">₺{{ item.total_price }}</strong></td>
+                        <td>
+                            <form action="{% url 'cart:cart_remove' item.product.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger" style="padding: 0.5rem 1rem;">
+                                    🗑️ Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Cart Summary -->
+        <div class="cart-summary">
+            <h3 style="margin-bottom: 1.5rem;">Sipariş Özeti</h3>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb;">
+                <span>Ara Toplam:</span>
+                <strong>₺{{ cart.get_total_price }}</strong>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb;">
+                <span>Kargo:</span>
+                <strong>
+                    {% if cart.get_total_price >= 300 %}
+                        <span style="color: #10b981;">ÜCRETSİZ</span>
+                    {% else %}
+                        ₺29.90
+                    {% endif %}
+                </strong>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 2rem; font-size: 1.25rem;">
+                <strong>Toplam:</strong>
+                <strong style="color: #2563eb;">
+                    ₺{% if cart.get_total_price >= 300 %}{{ cart.get_total_price }}{% else %}{{ cart.get_total_price|add:29.90 }}{% endif %}
+                </strong>
+            </div>
+            
+            {% if cart.get_total_price < 300 %}
+            <div style="background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.875rem;">
+                <strong>💡 Ücretsiz kargoya ₺{{ 300|add:cart.get_total_price|floatformat:2 }} kaldı!</strong>
+            </div>
+            {% endif %}
+            
+            <a href="{% url 'orders:order_create' %}" class="btn btn-success" style="width: 100%; text-align: center; font-size: 1.125rem;">
+                ✓ Siparişi Tamamla
+            </a>
+            
+            <a href="{% url 'products:product_list' %}" class="btn btn-secondary" style="width: 100%; text-align: center; margin-top: 1rem;">
+                ← Alışverişe Devam Et
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 0;">
+        <div style="font-size: 5rem; margin-bottom: 1rem;">🛒</div>
+        <h2 style="margin-bottom: 1rem;">Sepetiniz Boş</h2>
+        <p style="color: #6b7280; margin-bottom: 2rem;">Alışverişe başlamak için ürünleri keşfedin!</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+            Ürünleri İncele
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

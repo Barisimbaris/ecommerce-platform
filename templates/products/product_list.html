@@ -1,0 +1,126 @@
+{% extends "base/base.html" %}
+
+{% block title %}
+    {% if category %}{{ category.name }} - {% endif %}Ürünler - ShopHub
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2rem 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>
+            {% if category %}
+                {{ category.name }}
+            {% elif search_query %}
+                "{{ search_query }}" için sonuçlar
+            {% else %}
+                Tüm Ürünler
+            {% endif %}
+        </h1>
+        
+        <form method="get" style="display: flex; gap: 1rem;">
+            <select name="sort" onchange="this.form.submit()" class="form-control" style="width: auto;">
+                <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>En Yeni</option>
+                <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Fiyat: Düşük-Yüksek</option>
+                <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>Fiyat: Yüksek-Düşük</option>
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>İsim: A-Z</option>
+            </select>
+        </form>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 250px 1fr; gap: 2rem;">
+        <!-- Sidebar -->
+        <aside>
+            <div style="background: white; padding: 1.5rem; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <h3 style="margin-bottom: 1rem;">Kategoriler</h3>
+                <ul style="list-style: none;">
+                    <li style="margin-bottom: 0.5rem;">
+                        <a href="{% url 'products:product_list' %}" 
+                           style="{% if not category %}font-weight: bold; color: #2563eb;{% endif %}">
+                            Tümü
+                        </a>
+                    </li>
+                    {% for cat in categories %}
+                    <li style="margin-bottom: 0.5rem;">
+                        <a href="{{ cat.get_absolute_url }}"
+                           style="{% if category == cat %}font-weight: bold; color: #2563eb;{% endif %}">
+                            {{ cat.name }} ({{ cat.products.count }})
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+        
+        <!-- Products -->
+        <div>
+            <div class="products-grid">
+                {% for product in page_obj %}
+                <div class="product-card">
+                    <a href="{{ product.get_absolute_url }}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <div class="product-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                                📦
+                            </div>
+                        {% endif %}
+                    </a>
+                    
+                    <div class="product-info">
+                        <div class="product-category">{{ product.category }}</div>
+                        <h3 class="product-title">
+                            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                        </h3>
+                        
+                        <div class="product-price">
+                            <span class="current-price">₺{{ product.get_final_price }}</span>
+                            {% if product.discount_price %}
+                                <span class="old-price">₺{{ product.price }}</span>
+                                <span class="discount-badge">-{{ product.get_discount_percentage }}%</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if product.stock > 0 %}
+                            <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    🛒 Sepete Ekle
+                                </button>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-secondary" style="width: 100%;" disabled>
+                                Stokta Yok
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p style="grid-column: 1/-1; text-align: center; color: #6b7280; padding: 3rem;">
+                    Ürün bulunamadı.
+                </p>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 3rem;">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if category %}&category={{ category.slug }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" 
+                       class="btn btn-secondary">Önceki</a>
+                {% endif %}
+                
+                <span class="btn btn-secondary" style="background: #2563eb; color: white;">
+                    Sayfa {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if category %}&category={{ category.slug }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" 
+                       class="btn btn-secondary">Sonraki</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

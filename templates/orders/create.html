@@ -1,0 +1,115 @@
+{% extends "base/base.html" %}
+
+{% block title %}Sipariş Ver - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 0;">
+    <h1 style="margin-bottom: 2rem;">📦 Sipariş Bilgileri</h1>
+    
+    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+        <!-- Order Form -->
+        <div style="background: white; padding: 2rem; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <h2 style="margin-bottom: 1.5rem;">Teslimat Bilgileri</h2>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Ad*</label>
+                        {{ form.first_name }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Soyad*</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">E-posta*</label>
+                    {{ form.email }}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Telefon*</label>
+                    {{ form.phone }}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Adres*</label>
+                    {{ form.address }}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Şehir*</label>
+                        {{ form.city }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Posta Kodu*</label>
+                        {{ form.postal_code }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Ülke*</label>
+                    {{ form.country }}
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%; font-size: 1.125rem; padding: 1rem;">
+                    ✓ Siparişi Onayla
+                </button>
+            </form>
+        </div>
+        
+        <!-- Order Summary -->
+        <div>
+            <div class="cart-summary">
+                <h3 style="margin-bottom: 1.5rem;">Sipariş Özeti</h3>
+                
+                {% for item in cart %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb;">
+                    <div style="flex: 1;">
+                        <strong>{{ item.product.name }}</strong>
+                        <p style="color: #6b7280; font-size: 0.875rem;">{{ item.quantity }} adet</p>
+                    </div>
+                    <strong>₺{{ item.total_price }}</strong>
+                </div>
+                {% endfor %}
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-top: 1rem;">
+                    <span>Ara Toplam:</span>
+                    <strong>₺{{ cart.get_total_price }}</strong>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span>Kargo:</span>
+                    <strong>
+                        {% if cart.get_total_price >= 300 %}
+                            <span style="color: #10b981;">ÜCRETSİZ</span>
+                        {% else %}
+                            ₺29.90
+                        {% endif %}
+                    </strong>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; padding-top: 1rem; border-top: 2px solid #e5e7eb; font-size: 1.25rem;">
+                    <strong>Toplam:</strong>
+                    <strong style="color: #2563eb;">
+                        ₺{% if cart.get_total_price >= 300 %}{{ cart.get_total_price }}{% else %}{{ cart.get_total_price|add:29.90 }}{% endif %}
+                    </strong>
+                </div>
+            </div>
+            
+            <div style="background: #dbeafe; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem;">
+                <p style="font-size: 0.875rem; color: #1e40af;">
+                    <strong>🔒 Güvenli Alışveriş</strong><br>
+                    Tüm ödemeleriniz SSL ile güvence altındadır.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

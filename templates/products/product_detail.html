@@ -1,0 +1,120 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ product.name }} - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 3rem;">
+        <!-- Product Image -->
+        <div>
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                     style="width: 100%; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+            {% else %}
+                <div style="width: 100%; height: 500px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 5rem;">
+                    📦
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Product Info -->
+        <div>
+            <div class="product-category" style="margin-bottom: 0.5rem;">{{ product.category }}</div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">{{ product.name }}</h1>
+            
+            <div class="product-price" style="margin-bottom: 2rem;">
+                <span class="current-price" style="font-size: 2.5rem;">₺{{ product.get_final_price }}</span>
+                {% if product.discount_price %}
+                    <span class="old-price" style="font-size: 1.5rem;">₺{{ product.price }}</span>
+                    <span class="discount-badge" style="font-size: 1rem;">-{{ product.get_discount_percentage }}%</span>
+                {% endif %}
+            </div>
+            
+            <div style="background: #f9fafb; padding: 1.5rem; border-radius: 0.75rem; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">Ürün Açıklaması</h3>
+                <p style="line-height: 1.8; color: #4b5563;">{{ product.description }}</p>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                <div style="flex: 1; background: white; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; text-align: center;">
+                    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📦</div>
+                    <strong>Stok Durumu</strong>
+                    <p style="color: {% if product.stock > 0 %}#10b981{% else %}#ef4444{% endif %};">
+                        {% if product.stock > 0 %}
+                            {{ product.stock }} adet mevcut
+                        {% else %}
+                            Stokta yok
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <div style="flex: 1; background: white; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; text-align: center;">
+                    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🚚</div>
+                    <strong>Kargo</strong>
+                    <p style="color: #10b981;">Ücretsiz Kargo</p>
+                </div>
+            </div>
+            
+            {% if product.stock > 0 %}
+            <form action="{% url 'cart:cart_add' product.id %}" method="post">
+                {% csrf_token %}
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" 
+                           class="form-control" style="width: 100px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; font-size: 1.125rem; padding: 1rem;">
+                        🛒 Sepete Ekle
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <button class="btn btn-secondary" style="width: 100%; padding: 1rem; font-size: 1.125rem;" disabled>
+                Stokta Yok
+            </button>
+            {% endif %}
+            
+            <div style="background: #dbeafe; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem;">
+                <p style="font-size: 0.875rem; color: #1e40af;">
+                    <strong>✓ Güvenli Alışveriş</strong> | 
+                    <strong>✓ Kolay İade</strong> | 
+                    <strong>✓ Hızlı Kargo</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div style="margin-top: 4rem;">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Benzer Ürünler</h2>
+        <div class="products-grid" style="grid-template-columns: repeat(4, 1fr);">
+            {% for product in related_products %}
+            <div class="product-card">
+                <a href="{{ product.get_absolute_url }}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                        <div class="product-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                            📦
+                        </div>
+                    {% endif %}
+                </a>
+                
+                <div class="product-info">
+                    <h3 class="product-title">
+                        <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                    </h3>
+                    
+                    <div class="product-price">
+                        <span class="current-price">₺{{ product.get_final_price }}</span>
+                        {% if product.discount_price %}
+                            <span class="discount-badge">-{{ product.get_discount_percentage }}%</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
